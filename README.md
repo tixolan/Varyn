@@ -22,12 +22,49 @@ Varyn features a multi-file structure where you can include a series of modules 
 
 ## Building
 
-Requirements: a C++20 compiler, CMake ≥ 3.24, GLFW 3.3+, GLM, stb_image, and the
-LunarG Vulkan SDK (for the shaderc library). [toml++](https://github.com/marzer/tomlplusplus)
-is downloaded automatically by CMake.
+Requirements: a C++20 compiler, CMake ≥ 3.24, GLFW 3.3+, GLM, stb_image, git, a
+Vulkan driver, and the LunarG Vulkan SDK (for the static `shaderc_combined` library).
+[toml++](https://github.com/marzer/tomlplusplus) is downloaded automatically by CMake.
+
+### 1. System packages
+
+**Fedora**
 
 ```sh
-source ~/vulkan/<version>/setup-env.sh   # optional: CMake also finds ~/vulkan/* on its own
+sudo dnf install gcc-c++ cmake ninja-build git \
+    glfw-devel glm-devel stb_image-devel \
+    vulkan-loader-devel vulkan-headers mesa-vulkan-drivers
+```
+
+**Ubuntu** (22.04 or newer)
+
+```sh
+sudo apt install build-essential cmake ninja-build git \
+    libglfw3-dev libglm-dev libstb-dev \
+    libvulkan-dev mesa-vulkan-drivers
+```
+
+NVIDIA users should use the proprietary driver instead of `mesa-vulkan-drivers`.
+Check that Vulkan works with `vulkaninfo --summary` (from `vulkan-tools`).
+
+### 2. Vulkan SDK
+
+Distro shaderc packages don't reliably ship `libshaderc_combined.a`, so install the
+LunarG SDK tarball from <https://vulkan.lunarg.com/sdk/home#linux> and unpack it
+into `~/vulkan`, with a `default` link pointing at the version you want:
+
+```sh
+mkdir -p ~/vulkan && cd ~/vulkan
+tar xf ~/Downloads/vulkansdk-linux-x86_64-<version>.tar.xz
+ln -sfn <version> default
+```
+
+CMake uses `$VULKAN_SDK` if set (e.g. after `source ~/vulkan/<version>/setup-env.sh`),
+otherwise `~/vulkan/default/x86_64`.
+
+### 3. Build
+
+```sh
 cmake -S . -B build -G Ninja
 cmake --build build
 ```
